@@ -22,7 +22,7 @@
     {
       "name": "opsx",
       "source": "./opsx",
-      "description": "OpenSpec-cn workflows in one plugin: /opsx:apply-subagent orchestrates grouped subagent apply (agency-agents catalog required; unresolved roles halt); /opsx:openspec-better drafts evidence-backed openspec/config.yaml habits (write only after explicit user confirmation). Each command defers to its byte-identical SOT skill under skills/."
+      "description": "OpenSpec-cn workflows in one plugin: /opsx:apply-subagent orchestrates grouped subagent apply (agency-agents catalog required; unresolved roles halt); /opsx:better drafts evidence-backed openspec/config.yaml habits (write only after explicit user confirmation). Each command defers to its byte-identical SOT skill under skills/."
     },
     {
       "name": "eli5",
