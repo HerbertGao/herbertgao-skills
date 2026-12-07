@@ -76,6 +76,7 @@ npx skills add HerbertGao/herbertgao-skills                 # 装到自动检测
 
 ## 更多
 
+- [编码代理须知](./AGENTS.md) — PR 标题须符合 Conventional Commits，否则合入 main 后不会自动开版本 PR。
 - [调试 / 行为验证](./evals/SKILLGRADE.md) — 用 skillgrade 对 skill 做确定性行为 eval。
 - [仓库结构与维护](./docs/maintaining.md) — 权威源(SOT)规则、契约校验、新增 skill 的清单。
 
