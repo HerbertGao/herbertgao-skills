@@ -7,7 +7,7 @@
 ```text
 herbertgao-skills/
 ├─ .claude-plugin/marketplace.json   # Claude Code marketplace
-├─ review-loop/ · council/ · opsx/ · eli5/ · journey-review/ # Claude Code plugins
+├─ review-loop/ · council/ · openspec-better/ · eli5/ · journey-review/ # Claude Code plugins
 ├─ skills/                           # 通用版 SOT（npx skills add 安装源）
 ├─ contracts/ · scripts/             # 契约定义 + 发布/同步/校验脚本
 └─ evals/                            # skillgrade 行为 eval（见 evals/SKILLGRADE.md）
@@ -19,7 +19,7 @@ herbertgao-skills/
 | --- | --- | --- |
 | review-loop | [`review-loop/…/SKILL.md`](../review-loop/skills/review-loop/SKILL.md) | [`skills/review-loop/SKILL.md`](../skills/review-loop/SKILL.md) |
 | council | [`council/…/SKILL.md`](../council/skills/council/SKILL.md) | [`skills/council/SKILL.md`](../skills/council/SKILL.md) |
-| opsx | [`opsx/…/SKILL.md`](../opsx/skills/openspec-apply-change-subagent/SKILL.md) | [`skills/openspec-apply-change-subagent/SKILL.md`](../skills/openspec-apply-change-subagent/SKILL.md) |
+| openspec-better | [`openspec-better/…/SKILL.md`](../openspec-better/skills/openspec-better/SKILL.md) | [`skills/openspec-better/SKILL.md`](../skills/openspec-better/SKILL.md) |
 | eli5 | [`eli5/…/SKILL.md`](../eli5/skills/eli5/SKILL.md) | [`skills/eli5/SKILL.md`](../skills/eli5/SKILL.md) |
 | journey-review | [`journey-review/…/SKILL.md`](../journey-review/skills/journey-review/SKILL.md) | [`skills/journey-review/SKILL.md`](../skills/journey-review/SKILL.md) |
 
@@ -50,7 +50,7 @@ herbertgao-skills/
 - [`scripts/check-format.py`](../scripts/check-format.py) 机械校验(每次 push 跑 CI,发版前再跑一遍);`--self-test` 证明这些检查确实能 fail。
 - 有干净 `~/.agency-agents` checkout 时,会拿真实 catalog 验证路径表确实解析得到(避免 `Application Security Engineer` 之类解析到空)。
 
-缺 catalog、sandbox 或 native worker 不阻断 review-loop 或 council，也不记录路由档。review-loop 首轮仍跑 CR 与 RC；领域专家可选，每个已选角色须由具体触点证明对口。council 能坐谁就坐谁，然后给出结论。opsx 仍按自身规则：解析不出角色就停该组。
+缺 catalog、sandbox 或 native worker 不阻断 review-loop 或 council，也不记录路由档。review-loop 首轮仍跑 CR 与 RC；领域专家可选，每个已选角色须由具体触点证明对口。council 能坐谁就坐谁，然后给出结论。
 
 
 ## 发版

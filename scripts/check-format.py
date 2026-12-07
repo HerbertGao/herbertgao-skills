@@ -535,7 +535,7 @@ def check_families(contract: dict, files: dict) -> list:
 def load_markdown() -> dict:
     files = {}
     exts = (".md", ".yaml", ".yml", ".json", ".py", ".upstream")  # shipped skill artifacts and metadata
-    for root in ("skills", "council", "opsx", "review-loop", "eli5", "journey-review", "README.md",
+    for root in ("skills", "council", "openspec-better", "review-loop", "eli5", "journey-review", "README.md",
                  ".claude-plugin", ".agents"):
         path = os.path.join(ROOT, root)
         if os.path.isfile(path):

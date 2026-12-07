@@ -8,7 +8,7 @@ HerbertGao 的自托管 AI coding skills 仓库。五个可移植 workflow skill
 | --- | --- | --- |
 | **review-loop** | 找人挑错，改完再审，直到通过或明确卡点 | 已有方案、文档或代码，需要找问题并修好 |
 | **council** | 让多位不同专家先各自判断，再讨论分歧并给出建议 | 面临技术或架构选择，不确定该走哪条路 |
-| **opsx** | 把 OpenSpec 任务分组交给多个 subagent，主 agent 负责协调和验收 | 想让多个 subagent 分工完成 OpenSpec 任务 |
+| **openspec-better** | 从近期 OpenSpec 踩坑证据提炼可复用规划规则草案，仅在用户确认后回写 `openspec/config.yaml` | OpenSpec 变更反复踩同类坑，想把习惯写进 config |
 | **eli5** | 用大图和少量文字生成一个可离线分享的 HTML 概念解释器 | 想让新人快速理解技术概念、代码路径、Agent、MCP 或协议 |
 | **journey-review** | 操作真实应用，按业务后置条件审查完整用户旅程 | 验证跨步骤任务、异常恢复，以及代码和单测无法证明的产品行为 |
 
@@ -28,9 +28,8 @@ HerbertGao 的自托管 AI coding skills 仓库。五个可移植 workflow skill
 
 | 依赖 | 谁需要 | 装法 | 缺了会怎样 |
 | --- | --- | --- | --- |
-| [agency-agents](https://github.com/msitarzewski/agency-agents) | review-loop / council / opsx 的专家/reviewer catalog（自己 clone、控制版本，skill 只读） | `git clone https://github.com/msitarzewski/agency-agents ~/.agency-agents` | review-loop 的 CR/RC 用内嵌角色、跳过可选领域专家并继续；opsx 按自身规则；council 缺 catalog 也继续并给出结论；eli5 / journey-review 不需要 |
+| [agency-agents](https://github.com/msitarzewski/agency-agents) | review-loop / council 的专家/reviewer catalog（自己 clone、控制版本，skill 只读） | `git clone https://github.com/msitarzewski/agency-agents ~/.agency-agents` | review-loop 的 CR/RC 用内嵌角色、跳过可选领域专家并继续；council 缺 catalog 也继续并给出结论；eli5 / journey-review / openspec-better 不需要 |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | 推荐,非必需(主 agent 的 YAGNI 精简纪律) | 见其 README；无插件机制的环境把 persona 粘进全局指令文件 | 主 agent 日常写码失去精简约束；review-loop 已在 CR 与修复规则中内嵌必要的最小实现阶梯，不依赖它 |
-| `openspec-cn` CLI | 仅 opsx | 自行安装(不附带) | opsx 无法运行 |
 
 ## 安装
 
@@ -40,7 +39,7 @@ HerbertGao 的自托管 AI coding skills 仓库。五个可移植 workflow skill
 /plugin marketplace add HerbertGao/herbertgao-skills
 /plugin install review-loop@herbertgao-skills
 /plugin install council@herbertgao-skills
-/plugin install opsx@herbertgao-skills
+/plugin install openspec-better@herbertgao-skills
 /plugin install eli5@herbertgao-skills
 /plugin install journey-review@herbertgao-skills
 ```
@@ -62,11 +61,11 @@ npx skills add HerbertGao/herbertgao-skills                 # 装到自动检测
 | --- | --- | --- |
 | review-loop | 与通用版同一份正文 | 先审、再小改、再复审；没有专用 subagent 也能继续 |
 | council | 与通用版同一份正文 | 讨论后直接给出可行结论；does not certify |
-| opsx | 与通用版同一份正文 | 按任务需要选择专家并分工 |
+| openspec-better | 与通用版同一份正文 | 证据先行起草 config 短规则；默认不写盘 |
 | eli5 | 与通用版字节一致；生成单文件 HTML | 同一 host-neutral 工作流 |
 | journey-review | 与通用版字节一致；真实旅程与后置条件审查 | 同一 host-neutral 工作流，无独立执行环境时返回 `JOURNEY-BLOCKED` |
 
-语言约定：`council` / `review-loop` / `eli5` / `journey-review` 全线英文（避免孪生漂移）；`opsx` 全线中文（配 openspec-cn）。
+语言约定：`council` / `review-loop` / `eli5` / `journey-review` 全线英文（避免孪生漂移）；`openspec-better` 全线中文（OpenSpec-cn 工作流）。
 
 ## 维护约束
 

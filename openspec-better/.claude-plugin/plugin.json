@@ -1,0 +1,20 @@
+{
+  "name": "openspec-better",
+  "version": "2026.11.1",
+  "description": "Lightweight OpenSpec planning maintenance: gather pitfall evidence from recent changes and sessions, draft short reusable habits for openspec/config.yaml, and only write config after explicit user confirmation—not for one-off bugs, business code, or hard lifecycle gates.",
+  "author": {
+    "name": "HerbertGao",
+    "url": "https://github.com/HerbertGao"
+  },
+  "homepage": "https://github.com/HerbertGao/herbertgao-skills",
+  "repository": "https://github.com/HerbertGao/herbertgao-skills",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skill",
+    "openspec",
+    "openspec-better",
+    "config",
+    "planning"
+  ]
+}
