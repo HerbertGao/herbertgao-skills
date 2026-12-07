@@ -1,6 +1,6 @@
 {
   "name": "opsx",
-  "version": "2026.12.0",
+  "version": "2026.12.1",
   "description": "OpenSpec-cn plugin: /opsx:apply-subagent for orchestrated multi-subagent apply; /opsx:better for evidence-backed config habit drafts (explicit write only). Apply requires ~/.agency-agents; unresolved roles halt instead of fabricated experts.",
   "author": {
     "name": "HerbertGao",
