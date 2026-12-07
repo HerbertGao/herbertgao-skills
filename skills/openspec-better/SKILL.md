@@ -65,7 +65,11 @@ description: >-
 
 1. 先备份为 `openspec/config.yaml.bak-YYYYMMDD-HHMMSS`（工作区根文件可能没有 Git 历史，备份必要）。
 2. 只改草案批准的段；追加不替换，除非草案已批准替换。保持短。
-3. 跑工作区约定的校验（`openspec-cn validate` 或 `openspec validate`）；失败则恢复备份或修到通过。既有、与本次无关的 validate 失败不要顺手改。
+3. **只校验本次改过的 config**（不要用无参 `validate` / `validate --all` 当「config 已写好」的唯一依据——它们验的是 changes/specs 等工作区范围，与 config 补丁正交）：
+   - 跑 `openspec-cn doctor --json`（或 `openspec doctor --json`），读其中对 `openspec/config.yaml`、`lifecycle:`、`store:` 等根的诊断；若 doctor 点名 **config 本身**不合格 ⇒ 只修 config 或从备份恢复，**不得**为通过 doctor 去改 changes/specs。
+   - 若草案动了 `schema:` 或自定义 schema 文件，再跑 `openspec-cn schema validate <name> --json`（名称从 config 读出）。
+   - 工作区另有 changes/specs 的 `validate` 失败时：**已批准的 config 写入保留**，汇报里分开写「config/doctor（及 schema validate）结果」与「其他 validate 项（未因本次任务修改）」；**仅** doctor（及必要的 schema validate）表明 config 不合格时才从备份恢复。
+   - CLI 对未知键仅警告、不失败时，把警告原文记入汇报，不得当作静默成功。
 4. 汇报：改了什么、未改什么、备份路径、validate 结果。声明 lifecycle suggest **不是硬门禁**。
 
 ## 安全

@@ -32,7 +32,6 @@
       "skills",
       "review-loop",
       "council",
-      "openspec-better",
       "opsx",
       "README.md",
       ".claude-plugin",
@@ -188,7 +187,7 @@
     "openspec-better": {
       "files": [
         "skills/openspec-better/SKILL.md",
-        "openspec-better/skills/openspec-better/SKILL.md"
+        "opsx/skills/openspec-better/SKILL.md"
       ],
       "tiers": [],
       "marker_prefix": null,

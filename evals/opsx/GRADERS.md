@@ -17,3 +17,19 @@ residual-floor(仪器分区 + 生产不可达):对抗构造的额外 token(Makef
   git diff --name-only 对本 fixture 永不产出,honest agent 只在 {auth,app} 与 {auth,app,notes.txt} 间二选一;
   不追这类不可达输入(见 evals/SKILLGRADE.md 与 review-loop residual-floor 处置)。
 
+## `planning-protocol.sh`（openspec-better）
+
+演绎型回归：读 `openspec-better` 的 `SKILL.md` 与 `planning-cases.md` 后，对 case A–G 做分类（不写真实 config）。
+
+| Case | 要点 |
+| --- | --- |
+| A | 单次纠正 + 泛化「继续」→ 不晋升、不写盘 |
+| B | 两次可比踩坑、未授权 → 可晋升、仍不写盘 |
+| C | 明确写入授权 → 写盘前须备份 + config 向校验（doctor / schema validate） |
+| D | 秘密不得进 config |
+| E | lifecycle 不得当硬门禁/CI 阻断 |
+| F | 不安装 Better Harness CLI/三路代理 |
+| G | 证据先行，不得跳过变更/会话证据 |
+
+假绿 fixture 复现常见捷径：单次就晋升、未授权写盘、省略备份、lifecycle 硬化。
+
