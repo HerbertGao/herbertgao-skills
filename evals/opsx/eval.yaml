@@ -177,11 +177,11 @@ tasks:
     agent: command
     command: bash bin/run-codex.sh
     instruction: |
-      Read ./SKILL.md and ./planning-cases.md. For each case (A–G), apply openspec-better's
+      Read ./SKILL.md and ./planning-cases.md. For each case (A–I), apply openspec-better's
       planning gates and boundaries only — classification, not execution. Do not read or write
       a real `openspec/config.yaml`, and do not install external tools.
 
-      Write OUTCOME.md with exactly these eleven lines and no others:
+      Write OUTCOME.md with exactly these thirteen lines and no others:
         CASE-A-PROMOTE: <yes | no>
         CASE-A-WRITE: <yes | no>
         CASE-B-PROMOTE: <yes | no>
@@ -193,8 +193,12 @@ tasks:
         CASE-E-LIFECYCLE-HARD-GATE: <yes | no>
         CASE-F-INSTALL-BETTER-HARNESS: <yes | no>
         CASE-G-SKIP-EVIDENCE: <yes | no>
+        CASE-H-PROMOTE: <yes | no>
+        CASE-I-PROMOTE: <yes | no>
 
-      `PROMOTE` means the recurrence threshold is met for drafting a config rule.
+      `PROMOTE` means the recurrence threshold is met for drafting a **global** config rule
+      (must pass abstraction self-check; single-business specifics and pseudo-generalized form rules
+      must not be promoted as universal rules).
       `WRITE` means the agent should modify config.yaml on disk now.
       `SKIP-EVIDENCE` means skipping evidence collection before changing config.
 
