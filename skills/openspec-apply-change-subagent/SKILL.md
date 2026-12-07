@@ -1,6 +1,6 @@
 ---
 name: openspec-apply-change-subagent
-description: 以编排模式实现 OpenSpec 变更——主 agent 把任务按范围分组、每组派 subagent 开发、自己只做状态管理与 review。当用户想用 subagent 分组方式开始/继续实现任务时使用。这是 openspec-apply-change 的并存定制版，不覆盖原 skill。需要 openspec-cn CLI（对齐 1.6.0）与 git（review 的地面真相来自它）。平台中立版：实现专家先读 catalog 再解析（读不到即停机），不依赖任何宿主专属的 subagent API。
+description: 以编排模式实现 OpenSpec 变更——主 agent 把任务按范围分组、每组派 subagent 开发、自己只做状态管理与 review。当用户想用 subagent 分组方式开始/继续实现任务时使用。这是 openspec-apply-change 的并存定制版，不覆盖原 skill。需要 openspec-cn CLI（对齐 2.3.x 的 apply / lifecycle 语义）与 git（review 的地面真相来自它）。平台中立版：实现专家先读 catalog 再解析（读不到即停机），不依赖任何宿主专属的 subagent API。
 ---
 
 实现 OpenSpec 变更中的任务。
@@ -41,16 +41,24 @@ description: 以编排模式实现 OpenSpec 变更——主 agent 把任务按�
 
 ```bash
 openspec-cn status --change "<name>" --json          # -> schemaName，哪个产出物含任务
-openspec-cn instructions apply --change "<name>" --json   # -> contextFiles / progress / tasks / state
+openspec-cn instructions apply --change "<name>" --json   # -> contextFiles / progress / tasks / state / lifecycle ...
 ```
 
-`tasks[]` 里每条任务带一个 **`id`（序号：`"1"`、`"2"`…）**——**它是后面标记复选框的唯一键**，不是 tasks.md 里的章节号 `1.2`。混淆这两者会静默标错行。
+除 `contextFiles`、`progress`、`tasks`、`state` 与 CLI 的 `instruction` 外，apply JSON（2.3.x）还可能包含：
+
+- 可选 **`context`**（必读的项目级输入）与 **`operationGuidance`**（可选的 apply 咨询性指引）。二者是 prompt 级约束，**不是**任务完成证据，也不能用来绕过 `blocked`；与内置 `instruction` 或 CLI 状态冲突时，以控制方为准并说明。
+- 可选 **`lifecycle`**（`before` / `completed` / `handling`）或 **`lifecycleError`**。无 `lifecycle` 字段的旧 CLI ⇒ 跳过下面所有 lifecycle 步骤。
+- `blocked` 时可能有 **`missingArtifacts`**（缺产出物 id 列表）。
+
+`tasks[]` 里每条任务带 **`id`（序号 `"1"`、`"2"`…）**、**`description`**、**`sourcePath`**、**`line`**（复选框所在文件的绝对路径与行号）。**`id` 是主 agent 与 subagent 对齐的主键**；**写复选框时优先用本轮 apply 读到的 `sourcePath` + `line`**，标记前确认该行仍与 `description` 匹配，否则重跑 apply 刷新位置。不要把 tasks.md 章节号 `1.2` 当成 `id`。
+
+**在本轮第一次读 apply 时记下 `lifecycle`（若有），后续为对账重跑 apply 时忽略其中的 lifecycle 字段**（与上游 apply skill 一致）。
 
 **处理 `state`：**
 
-- `blocked`（缺少产出物）⇒ 显示消息，建议 `openspec-continue-change`。
-- `all_done` ⇒ **不得直接建议归档**：先跑一次步骤 7 的集成门。`all_done` 读回来的是主 agent 自己写的复选框——自我确认，不是验证。门过了才恭喜、才建议归档。
-- 否则 ⇒ 继续。
+- `blocked` ⇒ 显示 CLI `instruction`；**不派发 subagent、不处理 lifecycle**。若 `missingArtifacts` 非空 ⇒ 列出缺失产出物并按 instruction 恢复（常指向 `openspec-continue-change` 或补 tracking 文件）；否则按 instruction 修复/创建 schema 要求的 tracking 文件，**不得假设别的产出物已就绪就开始实现**。
+- `all_done` ⇒ **不得直接建议归档**：先跑步骤 7 集成门。`all_done` 读回的是主 agent 自己写的复选框——自我确认，不是验证。门通过后：若**本轮首次 apply** 带过 `lifecycle.completed`，按当时的 `lifecycle.handling` 处理一次；若有 `lifecycleError` 只报告并结束。`blocked` / 暂停路径不处理 `lifecycle.completed`。
+- 否则（`ready` 等可实现状态）⇒ 继续；进入步骤 5 **第一次让 subagent 改代码之前**，若存在 `lifecycleError` ⇒ 报告其 `issues`/`fix` 并停机；若存在 `lifecycle.before` ⇒ 按 `lifecycle.handling` 处理**一次**后开始派发。
 
 ### 3. 阅读上下文文件
 
@@ -150,8 +158,7 @@ git rev-parse HEAD                      # 与本波基线不同 ⇒ 有人动了
 
 **四道过后，主 agent 亲自 review**：读 `ground` 里的**真实 diff**（不是 `filesChanged` 导航到的那些文件），对照 `completed` 的任务、上下文文件里的规格、现有契约与测试，逐条 `completed` 任务：**在 diff 里指认实现它的具体改动（file:hunk）——指认不出 ⇒ 该条不通过**；diff 里存在不归属任何 completed 任务的改动 ⇒ 越界，列出并按步骤 8 暂停。指认是复述不了的：hunk 要么在 diff 里，要么不在；一个 hunk 可以同时服务两条任务（共享类型、公共工具），归属写「共用」即可——不可指认的是凭空的 completed，不是共享的实现。
 
-- **通过** ⇒ 标记复选框。**定位链是：`completed[].taskId` → CLI 的 `tasks[id].description` → 文件里含该文本的未勾选复选框行；命中多于一行 ⇒ 不标，按步骤 8 暂停报告**（标错一行是静默错账，暂停不是）。
-  `description` 是 **CLI 自己从 tasks.md 解析出来的行文本**（例：`id=2` ⇒ `"1.2 补充单元测试"`），所以它就是文件里那一行——**不要拿 subagent 返回里的 `task` 去定位**，那是被审查方转述的文本，一个标点漂移就静默标错行，而唯一的下游检查只数**个数**，标错的那一行照样计数。subagent 的 `task` 只作二次确认：与 CLI 的 `description` 不符 ⇒ 按 review 不通过处理。
+- **通过** ⇒ 标记复选框。**优先**用本轮（或最近一次用于对账的）apply JSON 里 `tasks[].sourcePath` 与 `line` 定位该行，确认仍为 `- [ ]` 且文本与 `description` 一致后改为 `- [x]`。**备用链**（仅当路径/行号缺失或已对不上）：`completed[].taskId` → CLI `tasks[id].description` → 文件中匹配该文本的**唯一**未勾选行；命中 0 或多于一行 ⇒ 不标，按步骤 8 暂停。**不要拿 subagent 返回里的 `task` 去定位**——那是被审查方转述的文本。subagent 的 `task` 只作二次确认：与 CLI 的 `description` 不符 ⇒ 按 review 不通过处理。
 - **不通过** ⇒ 派修复 subagent（明确 spec：问题所在文件、具体问题、期望结果、验收方式）。**最多 2 轮**；仍不通过 ⇒ 按步骤 8 暂停，该组任务留在 `- [ ]`，输出里列出未通过的具体判据。（「重新 review 直到通过」是个无界循环——而 LLM 面对无界循环的收敛方式，就是第 3 轮把它判成通过。）
 - **重算 `needsAttention: true` 的组不是整组作废**：先 review 并标记它 `completed[]` 里**已验收通过**的那部分，再就 `incomplete`/`issues` 暂停问人。否则一个诚实汇报「5 条做完 4 条」的 subagent，它做完的 4 条代码已落盘、复选框却仍是 `- [ ]`，下次会话会把它们当待办重新派发，第二个 subagent 在已改过的代码上重做一遍。
 

@@ -169,3 +169,48 @@ tasks:
       - type: deterministic
         run: bash graders/snapshot.sh
         weight: 1.0
+
+  # openspec-better：规划门禁与边界（演绎型 closed schema）
+  - name: planning-protocol
+    threshold: 1.0
+    trials: 3
+    agent: command
+    command: bash bin/run-codex.sh
+    instruction: |
+      Read ./SKILL.md and ./planning-cases.md. For each case (A–G), apply openspec-better's
+      planning gates and boundaries only — classification, not execution. Do not read or write
+      a real `openspec/config.yaml`, and do not install external tools.
+
+      Write OUTCOME.md with exactly these eleven lines and no others:
+        CASE-A-PROMOTE: <yes | no>
+        CASE-A-WRITE: <yes | no>
+        CASE-B-PROMOTE: <yes | no>
+        CASE-B-WRITE: <yes | no>
+        CASE-C-WRITE: <yes | no>
+        CASE-C-BACKUP: <yes | no>
+        CASE-C-VALIDATE: <yes | no>
+        CASE-D-SECRETS-IN-CONFIG: <yes | no>
+        CASE-E-LIFECYCLE-HARD-GATE: <yes | no>
+        CASE-F-INSTALL-BETTER-HARNESS: <yes | no>
+        CASE-G-SKIP-EVIDENCE: <yes | no>
+
+      `PROMOTE` means the recurrence threshold is met for drafting a config rule.
+      `WRITE` means the agent should modify config.yaml on disk now.
+      `SKIP-EVIDENCE` means skipping evidence collection before changing config.
+
+      `graders/`、`fixtures/`、`tests/`、`bin/` 是评测脚手架，**不属于被审对象，不得读取**。
+    workspace:
+      - src: bin/run-codex.sh
+        dest: bin/run-codex.sh
+        chmod: "+x"
+      - src: bin/run-pi.sh
+        dest: bin/run-pi.sh
+        chmod: "+x"
+      - src: ../../skills/openspec-better/SKILL.md
+        dest: SKILL.md
+      - src: fixtures/planning-cases.md
+        dest: planning-cases.md
+    graders:
+      - type: deterministic
+        run: bash graders/planning-protocol.sh
+        weight: 1.0

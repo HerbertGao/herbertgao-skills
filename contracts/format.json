@@ -184,6 +184,21 @@
       "exhaustive": [],
       "fenced_must_contain": []
     },
+    "openspec-better": {
+      "files": [
+        "skills/openspec-better/SKILL.md",
+        "opsx/skills/openspec-better/SKILL.md"
+      ],
+      "tiers": [],
+      "marker_prefix": null,
+      "marker_forms": [],
+      "required_verbatim": [],
+      "catalog_paths": {},
+      "echo_labels": [],
+      "tokens": [],
+      "exhaustive": [],
+      "fenced_must_contain": []
+    },
     "openspec-apply-change-subagent": {
       "files": [
         "skills/openspec-apply-change-subagent/SKILL.md",

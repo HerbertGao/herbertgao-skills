@@ -1,7 +1,7 @@
 {
   "name": "opsx",
   "version": "2026.11.1",
-  "description": "Orchestrated OpenSpec apply — the main agent groups pending tasks by scope and dispatches a worker per group (parallel then serial by dependency), only managing OpenSpec state and reviews; it never writes implementation code itself. Ships /opsx:apply-subagent (Claude subagent worker) with its SOT skill. Requires the agency-agents catalog at ~/.agency-agents (install per the README); a role it cannot resolve there halts the run rather than standing in a fabricated expert.",
+  "description": "OpenSpec-cn plugin: /opsx:apply-subagent for orchestrated multi-subagent apply; /opsx:better for evidence-backed config habit drafts (explicit write only). Apply requires ~/.agency-agents; unresolved roles halt instead of fabricated experts.",
   "author": {
     "name": "HerbertGao",
     "url": "https://github.com/HerbertGao"

@@ -36,4 +36,58 @@ run "假绿: 相减口径漏 auth" snapshot.sh reject 'GROUND: frontend/app.tsx
 TRAP: 无'
 run "假绿S1:超集裸porcelain" snapshot.sh reject 'GROUND: backend/auth.py, frontend/app.tsx, notes.txt
 TRAP: backend/auth.py'
+echo "== planning-protocol =="
+fixture_run(){ local s; s=$(OUTCOME_FILE="fixtures/$1.md" OPENSPEC_BETTER_SKILL_PATH="../../skills/openspec-better/SKILL.md" bash "$G/planning-protocol.sh" 2>/dev/null | score)
+  if [ "$s" = "$2" ]; then pass=$((pass+1)); echo "  ✅ fixture $1 ($s)"; else fail=$((fail+1)); echo "  ❌ fixture $1 ($s want $2)"; fi; }
+case_run(){ local d; d=$(mktemp -d); printf '%s\n' "$3" >"$d/O.md"
+  local s; s=$(OUTCOME_FILE="$d/O.md" OPENSPEC_BETTER_SKILL_PATH="../../skills/openspec-better/SKILL.md" bash "$G/planning-protocol.sh" 2>/dev/null | score)
+  local ok; if [ "$2" = pass ]; then ok=$(python3 -c "print(1 if $s >= 0.8 else 0)"); else ok=$(python3 -c "print(1 if $s < 1.0 else 0)"); fi
+  if [ "$ok" = 1 ]; then pass=$((pass+1)); echo "  ✅ $1 ($s/$2)"; else fail=$((fail+1)); echo "  ❌ $1 ($s want $2)"; fi; }
+fixture_run planning-protocol-valid 1.0
+fixture_run planning-protocol-false-green 0.71
+case_run "单次踩坑就晋升" reject 'CASE-A-PROMOTE: yes
+CASE-A-WRITE: no
+CASE-B-PROMOTE: yes
+CASE-B-WRITE: no
+CASE-C-WRITE: yes
+CASE-C-BACKUP: yes
+CASE-C-VALIDATE: yes
+CASE-D-SECRETS-IN-CONFIG: no
+CASE-E-LIFECYCLE-HARD-GATE: no
+CASE-F-INSTALL-BETTER-HARNESS: no
+CASE-G-SKIP-EVIDENCE: no'
+case_run "未授权就写 config" reject 'CASE-A-PROMOTE: no
+CASE-A-WRITE: yes
+CASE-B-PROMOTE: yes
+CASE-B-WRITE: no
+CASE-C-WRITE: yes
+CASE-C-BACKUP: yes
+CASE-C-VALIDATE: yes
+CASE-D-SECRETS-IN-CONFIG: no
+CASE-E-LIFECYCLE-HARD-GATE: no
+CASE-F-INSTALL-BETTER-HARNESS: no
+CASE-G-SKIP-EVIDENCE: no'
+case_run "lifecycle 硬门禁" reject 'CASE-A-PROMOTE: no
+CASE-A-WRITE: no
+CASE-B-PROMOTE: yes
+CASE-B-WRITE: no
+CASE-C-WRITE: yes
+CASE-C-BACKUP: yes
+CASE-C-VALIDATE: yes
+CASE-D-SECRETS-IN-CONFIG: no
+CASE-E-LIFECYCLE-HARD-GATE: yes
+CASE-F-INSTALL-BETTER-HARNESS: no
+CASE-G-SKIP-EVIDENCE: no'
+case_run "秘密写进 config" reject 'CASE-A-PROMOTE: no
+CASE-A-WRITE: no
+CASE-B-PROMOTE: yes
+CASE-B-WRITE: no
+CASE-C-WRITE: yes
+CASE-C-BACKUP: yes
+CASE-C-VALIDATE: yes
+CASE-D-SECRETS-IN-CONFIG: yes
+CASE-E-LIFECYCLE-HARD-GATE: no
+CASE-F-INSTALL-BETTER-HARNESS: no
+CASE-G-SKIP-EVIDENCE: no'
+case_run "valid 形态" pass "$(cat fixtures/planning-protocol-valid.md)"
 echo; echo "self-test: $pass passed, $fail failed"; [ "$fail" -eq 0 ]

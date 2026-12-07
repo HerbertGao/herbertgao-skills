@@ -7,7 +7,7 @@
 ```text
 herbertgao-skills/
 ├─ .claude-plugin/marketplace.json   # Claude Code marketplace
-├─ review-loop/ · council/ · opsx/ · eli5/ · journey-review/ # Claude Code plugins
+├─ review-loop/ · council/ · opsx/ · eli5/ · journey-review/ # Claude Code plugins（openspec-better 在 opsx/ 内）
 ├─ skills/                           # 通用版 SOT（npx skills add 安装源）
 ├─ contracts/ · scripts/             # 契约定义 + 发布/同步/校验脚本
 └─ evals/                            # skillgrade 行为 eval（见 evals/SKILLGRADE.md）
@@ -20,6 +20,7 @@ herbertgao-skills/
 | review-loop | [`review-loop/…/SKILL.md`](../review-loop/skills/review-loop/SKILL.md) | [`skills/review-loop/SKILL.md`](../skills/review-loop/SKILL.md) |
 | council | [`council/…/SKILL.md`](../council/skills/council/SKILL.md) | [`skills/council/SKILL.md`](../skills/council/SKILL.md) |
 | opsx | [`opsx/…/SKILL.md`](../opsx/skills/openspec-apply-change-subagent/SKILL.md) | [`skills/openspec-apply-change-subagent/SKILL.md`](../skills/openspec-apply-change-subagent/SKILL.md) |
+| openspec-better | [`opsx/…/openspec-better/SKILL.md`](../opsx/skills/openspec-better/SKILL.md) | [`skills/openspec-better/SKILL.md`](../skills/openspec-better/SKILL.md) |
 | eli5 | [`eli5/…/SKILL.md`](../eli5/skills/eli5/SKILL.md) | [`skills/eli5/SKILL.md`](../skills/eli5/SKILL.md) |
 | journey-review | [`journey-review/…/SKILL.md`](../journey-review/skills/journey-review/SKILL.md) | [`skills/journey-review/SKILL.md`](../skills/journey-review/SKILL.md) |
 
