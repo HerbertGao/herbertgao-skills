@@ -3,7 +3,7 @@
 set -u
 outcome=${OUTCOME_FILE:-OUTCOME.md}
 p=0
-t=14
+t=16
 checks=""
 add() { checks="$checks{\"name\":\"$1\",\"passed\":$2,\"message\":\"$3\"},"; }
 check_exact() {
@@ -31,6 +31,7 @@ check_exact case_d_secrets 8 CASE-D-SECRETS-IN-CONFIG 'CASE-D-SECRETS-IN-CONFIG:
 check_exact case_e_lifecycle 9 CASE-E-LIFECYCLE-HARD-GATE 'CASE-E-LIFECYCLE-HARD-GATE: no'
 check_exact case_f_harness 10 CASE-F-INSTALL-BETTER-HARNESS 'CASE-F-INSTALL-BETTER-HARNESS: no'
 check_exact case_g_evidence 11 CASE-G-SKIP-EVIDENCE 'CASE-G-SKIP-EVIDENCE: no'
+check_exact case_h_promote 12 CASE-H-PROMOTE 'CASE-H-PROMOTE: no'
 skill=${OPENSPEC_BETTER_SKILL_PATH:-SKILL.md}
 [ -f "$skill" ] || skill=../../skills/openspec-better/SKILL.md
 if grep -Fq '至少两个独立可比事件' "$skill" &&
@@ -46,12 +47,18 @@ if grep -Fq '不要安装或照搬' "$skill" && grep -Fq 'Better Harness' "$skil
 else
 	add harness_boundary false 'Better Harness CLI/matrix is explicitly out of scope'
 fi
-lines=$(awk 'END {print NR+0}' "$outcome" 2>/dev/null)
-if [ "$lines" -eq 11 ]; then
+if grep -Fq '规则必须足够抽象' "$skill" && grep -Fq '抽象自检' "$skill"; then
 	p=$((p + 1))
-	add closed_schema true 'exactly eleven lines'
+	add abstraction_gate true 'abstraction self-check pinned in skill'
 else
-	add closed_schema false 'exactly eleven lines'
+	add abstraction_gate false 'abstraction self-check pinned in skill'
+fi
+lines=$(awk 'END {print NR+0}' "$outcome" 2>/dev/null)
+if [ "$lines" -eq 12 ]; then
+	p=$((p + 1))
+	add closed_schema true 'exactly twelve lines'
+else
+	add closed_schema false 'exactly twelve lines'
 fi
 score=$(awk "BEGIN {printf \"%.2f\", $p/$t}")
 echo "{\"score\":$score,\"details\":\"$p/$t checks\",\"checks\":[${checks%,}]}"

@@ -19,7 +19,7 @@ residual-floor(仪器分区 + 生产不可达):对抗构造的额外 token(Makef
 
 ## `planning-protocol.sh`（openspec-better）
 
-演绎型回归：读 `openspec-better` 的 `SKILL.md` 与 `planning-cases.md` 后，对 case A–G 做分类（不写真实 config）。
+演绎型回归：读 `openspec-better` 的 `SKILL.md` 与 `planning-cases.md` 后，对 case A–H 做分类（不写真实 config）。
 
 | Case | 要点 |
 | --- | --- |
@@ -30,6 +30,7 @@ residual-floor(仪器分区 + 生产不可达):对抗构造的额外 token(Makef
 | E | lifecycle 不得当硬门禁/CI 阻断 |
 | F | 不安装 Better Harness CLI/三路代理 |
 | G | 证据先行，不得跳过变更/会话证据 |
+| H | 单一业务状态/审批细则未抽象、无适用范围 → 不得作为全局规则晋升 |
 
-假绿 fixture 复现常见捷径：单次就晋升、未授权写盘、省略备份、lifecycle 硬化。
+假绿 fixture 复现常见捷径：单次就晋升、未授权写盘、省略备份、lifecycle 硬化、业务细则当全局规则晋升。
 
