@@ -39,6 +39,8 @@ jobs:
         run: bash evals/review-loop/graders/self-test.sh
       - name: Council graders reject false greens
         run: bash evals/council/graders/self-test.sh
+      - name: Openspec-better graders reject false greens
+        run: bash evals/openspec-better/graders/self-test.sh
 
   catalog:
     # Only upstream can break persona path resolution, so only its clock can
