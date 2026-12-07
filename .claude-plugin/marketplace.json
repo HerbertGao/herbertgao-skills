@@ -20,6 +20,11 @@
       "description": "Multi-perspective council for one open decision, including whether to keep, replace, or combine an existing draft. It hears conflicting positions before synthesis and ends with a feasible conclusion. The result does not certify the debate. Use review-loop to find and fix defects."
     },
     {
+      "name": "opsx",
+      "source": "./opsx",
+      "description": "Orchestrated OpenSpec apply — the main agent groups pending tasks by scope and dispatches a worker per group (parallel then serial by dependency), only managing OpenSpec state and reviews; it never writes implementation code itself. Ships /opsx:apply-subagent (Claude subagent worker) with its SOT skill. Requires the agency-agents catalog at ~/.agency-agents (install per the README); a role it cannot resolve there halts the run rather than standing in a fabricated expert."
+    },
+    {
       "name": "openspec-better",
       "source": "./openspec-better",
       "description": "Lightweight OpenSpec planning maintenance: gather pitfall evidence from recent changes and sessions, draft short reusable habits for openspec/config.yaml, and only write config after explicit user confirmation—not for one-off bugs, business code, or hard lifecycle gates."

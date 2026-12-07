@@ -33,6 +33,7 @@
       "review-loop",
       "council",
       "openspec-better",
+      "opsx",
       "README.md",
       ".claude-plugin",
       ".agents"
@@ -198,6 +199,44 @@
       "tokens": [],
       "exhaustive": [],
       "fenced_must_contain": []
+    },
+    "openspec-apply-change-subagent": {
+      "files": [
+        "skills/openspec-apply-change-subagent/SKILL.md",
+        "opsx/skills/openspec-apply-change-subagent/SKILL.md"
+      ],
+      "tiers": [
+        "registered",
+        "local"
+      ],
+      "marker_prefix": null,
+      "marker_forms": [],
+      "required_verbatim": [
+        "<组>/<角色>：[local: <源路径>]",
+        "GIT_INDEX_FILE=\"$TMPIDX\" git add -A >/dev/null && GIT_INDEX_FILE=\"$TMPIDX\" git write-tree",
+        "并行的前提是隔离，不是写集",
+        "不要拿 subagent 返回里的 `task` 去定位",
+        "⋃filesChanged ∖ ground",
+        "把受影响组的复选框改回 `- [ ]`",
+        "worktree 隔离只在 Git 工作树中、`HEAD` 可解析为 commit 且隔离创建成功时用于并行写入；任一条件不成立或隔离派发失败，都报告原因并降级为串行；只清理确认未启动且无 diff 的临时树，保留、复核并合并已启动或已有 diff 的 worker 树，只串行重派失败组，不得把缺少 worktree 升级为停机条件。"
+      ],
+      "catalog_paths": {
+        "Frontend Developer": "engineering/engineering-frontend-developer.md",
+        "Backend Architect": "engineering/engineering-backend-architect.md",
+        "Data Engineer": "engineering/engineering-data-engineer.md",
+        "Database Optimizer": "engineering/engineering-database-optimizer.md",
+        "DevOps Automator": "engineering/engineering-devops-automator.md",
+        "Minimal Change Engineer": "engineering/engineering-minimal-change-engineer.md"
+      },
+      "echo_labels": [
+        "<组>/<角色>：[local:"
+      ],
+      "tokens": [],
+      "$comment_echo": "The tier echo is keyed per expert: the 数据 group can dispatch two, and two identical markers hide a dropped one.",
+      "exhaustive": [],
+      "fenced_must_contain": [
+        "[local: engineering/engineering-frontend-developer.md]"
+      ]
     },
     "council": {
       "files": [
@@ -382,6 +421,21 @@
       "allowed": [
         "APPROVE-DEGRADED (<reasons>)"
       ]
+    },
+    {
+      "$comment": "Evaluator ⑫ matches these literally. A stray capital or backtick here disarms the check that a claimed strongest-tier expert was ever dispatched.",
+      "regex": "\\[\\s*[Rr]egistered[^\\]\\n]*\\]",
+      "allowed": [
+        "[registered]"
+      ]
+    },
+    {
+      "regex": "\\[\\s*[Ll]ocal[^\\]\\n]*\\]",
+      "allowed": [
+        "[local: <源路径>]",
+        "[local: engineering/engineering-frontend-developer.md]"
+      ],
+      "$comment": "A pathless local marker is the cheapest lie the ladder names; it is not a legal form."
     },
     {
       "$comment": "The convergence hand-back has one canonical portable form.",

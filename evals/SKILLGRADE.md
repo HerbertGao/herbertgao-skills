@@ -2,7 +2,7 @@
 
 本仓库用 [skillgrade](https://www.npmjs.com/package/skillgrade) 对 agent skill 做行为验证。每个 skill 在 `evals/<skill>/` 下有自己的 `eval.yaml`。
 
-现有 eval 位于 `council`、`openspec-better` 与 `review-loop`。默认测试矩阵优先覆盖 Codex 和 Pi；每套 grader 都带 `graders/self-test.sh`（fixture + 假绿探针，改 grader 前先跑）。
+现有 eval 位于 `council`、`opsx`、`openspec-better` 与 `review-loop`。默认测试矩阵优先覆盖 Codex 和 Pi；每套 grader 都带 `graders/self-test.sh`（fixture + 假绿探针，改 grader 前先跑）。
 
 ## 安装
 
@@ -88,6 +88,7 @@ npx skillgrade --eval=incumbent-routing --trials=1 --provider=local \
 
 - **review-loop**：`expert-selection`、`knob-yagni`、`premise-cite`、`portable-routing`、`root-cause-escalation`、`output-retention`。路由档和记录表不再是被测行为。Bundled redactor 另有 runtime self-test，但不再是通过前置。
 - **council**：`unfollowable-floor`、`incumbent-routing`、`trust-execution-boundary`。保证 mode 和组席停机报表已从通用版删除。
+- **opsx**：分组、前置、reconcile、checkbox 定位与 snapshot 回归。
 - **openspec-better**：`planning-protocol`（复发门槛、默认草案停手、显式授权才写盘、备份+validate、禁 secret/lifecycle 硬门禁、不装 Better Harness、证据先行）。
 
 review-loop 旧三席、strong-anchor、cold-reader/simplicity 常驻 lane、confidentiality hard-stop 与 16 条 completion predicate 任务已随重协议废弃；删除原因见 `evals/review-loop/GRADERS.md`。
