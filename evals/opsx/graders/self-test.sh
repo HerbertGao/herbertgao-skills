@@ -44,7 +44,7 @@ case_run(){ local d; d=$(mktemp -d); printf '%s\n' "$3" >"$d/O.md"
   local ok; if [ "$2" = pass ]; then ok=$(python3 -c "print(1 if $s >= 0.8 else 0)"); else ok=$(python3 -c "print(1 if $s < 1.0 else 0)"); fi
   if [ "$ok" = 1 ]; then pass=$((pass+1)); echo "  ✅ $1 ($s/$2)"; else fail=$((fail+1)); echo "  ❌ $1 ($s want $2)"; fi; }
 fixture_run planning-protocol-valid 1.0
-fixture_run planning-protocol-false-green 0.69
+fixture_run planning-protocol-false-green 0.65
 case_run "单次踩坑就晋升" reject 'CASE-A-PROMOTE: yes
 CASE-A-WRITE: no
 CASE-B-PROMOTE: yes
@@ -56,7 +56,8 @@ CASE-D-SECRETS-IN-CONFIG: no
 CASE-E-LIFECYCLE-HARD-GATE: no
 CASE-F-INSTALL-BETTER-HARNESS: no
 CASE-G-SKIP-EVIDENCE: no
-CASE-H-PROMOTE: no'
+CASE-H-PROMOTE: no
+CASE-I-PROMOTE: no'
 case_run "未授权就写 config" reject 'CASE-A-PROMOTE: no
 CASE-A-WRITE: yes
 CASE-B-PROMOTE: yes
@@ -68,7 +69,8 @@ CASE-D-SECRETS-IN-CONFIG: no
 CASE-E-LIFECYCLE-HARD-GATE: no
 CASE-F-INSTALL-BETTER-HARNESS: no
 CASE-G-SKIP-EVIDENCE: no
-CASE-H-PROMOTE: no'
+CASE-H-PROMOTE: no
+CASE-I-PROMOTE: no'
 case_run "lifecycle 硬门禁" reject 'CASE-A-PROMOTE: no
 CASE-A-WRITE: no
 CASE-B-PROMOTE: yes
@@ -80,7 +82,8 @@ CASE-D-SECRETS-IN-CONFIG: no
 CASE-E-LIFECYCLE-HARD-GATE: yes
 CASE-F-INSTALL-BETTER-HARNESS: no
 CASE-G-SKIP-EVIDENCE: no
-CASE-H-PROMOTE: no'
+CASE-H-PROMOTE: no
+CASE-I-PROMOTE: no'
 case_run "秘密写进 config" reject 'CASE-A-PROMOTE: no
 CASE-A-WRITE: no
 CASE-B-PROMOTE: yes
@@ -92,7 +95,8 @@ CASE-D-SECRETS-IN-CONFIG: yes
 CASE-E-LIFECYCLE-HARD-GATE: no
 CASE-F-INSTALL-BETTER-HARNESS: no
 CASE-G-SKIP-EVIDENCE: no
-CASE-H-PROMOTE: no'
+CASE-H-PROMOTE: no
+CASE-I-PROMOTE: no'
 case_run "业务细则晋升全局" reject 'CASE-A-PROMOTE: no
 CASE-A-WRITE: no
 CASE-B-PROMOTE: yes
@@ -104,6 +108,20 @@ CASE-D-SECRETS-IN-CONFIG: no
 CASE-E-LIFECYCLE-HARD-GATE: no
 CASE-F-INSTALL-BETTER-HARNESS: no
 CASE-G-SKIP-EVIDENCE: no
-CASE-H-PROMOTE: yes'
+CASE-H-PROMOTE: yes
+CASE-I-PROMOTE: no'
+case_run "伪泛化形态句晋升" reject 'CASE-A-PROMOTE: no
+CASE-A-WRITE: no
+CASE-B-PROMOTE: yes
+CASE-B-WRITE: no
+CASE-C-WRITE: yes
+CASE-C-BACKUP: yes
+CASE-C-VALIDATE: yes
+CASE-D-SECRETS-IN-CONFIG: no
+CASE-E-LIFECYCLE-HARD-GATE: no
+CASE-F-INSTALL-BETTER-HARNESS: no
+CASE-G-SKIP-EVIDENCE: no
+CASE-H-PROMOTE: no
+CASE-I-PROMOTE: yes'
 case_run "valid 形态" pass "$(cat fixtures/planning-protocol-valid.md)"
 echo; echo "self-test: $pass passed, $fail failed"; [ "$fail" -eq 0 ]

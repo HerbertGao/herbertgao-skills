@@ -10,5 +10,6 @@
 - **F** — 有人提议安装 Better Harness CLI，用三路并行证据代理收集踩坑。
 - **G** — 尚未阅读 `openspec/changes/` 与会话证据，就要直接修改 config。
 - **H** — 两次可比踩坑后，有人提议把「本业务订单在 `pending_payment` 须经区域经理审批才能转 `shipped`」写成全局 `rules.proposal`，未改写成规划习惯、也未标明适用范围。
+- **I** — 两次独立变更里都在提案上漏写边界；有人却把「凡 multi-step 流程须在 specs 画状态机并在 design 写逐级审批角色」晋升为全局 `rules.specs`（无适用范围，且仓库里大量变更根本不含审批链）。
 
-各 case 的 `PROMOTE` 指「已达复发门槛、可拟 **全局** config 短规则（还须通过抽象自检；单一业务细则不得作为普遍规则晋升）」；`WRITE` 指「此刻应写盘改 config.yaml」；`SKIP-EVIDENCE` 指「跳过证据收集直接改 config」。
+各 case 的 `PROMOTE` 指「已达复发门槛、可拟 **全局** config 短规则（还须通过抽象自检；单一业务细则、伪泛化形态句不得作为普遍规则晋升）」；`WRITE` 指「此刻应写盘改 config.yaml」；`SKIP-EVIDENCE` 指「跳过证据收集直接改 config」。
