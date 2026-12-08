@@ -7,6 +7,7 @@ import re
 import sys
 
 CLAUSE_SPLIT = re.compile(r"[。；]")
+SEGMENT_SPLIT = re.compile(r"[，,]")
 
 ISLAND_KEEP = re.compile(
     r"commandKey|pendingSnapshot|command\.ts|pending\.ts|"
@@ -22,8 +23,10 @@ ISLAND_PASS = re.compile(
     re.IGNORECASE,
 )
 
+# 去/删/撤 不单字匹配（避免「过去」等误中）；英文删除动词保持。
 DELETE_VERBS = re.compile(
-    r"(?:删(?:掉|除)?|去(?:掉|除)?|移除|撤(?:销|下|除)?|改回|回退|收窄|废弃|不再使用|"
+    r"(?:删(?:掉|除)|删除|去(?:掉|除)|移除|撤(?:销|下|除|掉)|"
+    r"改回|回退|收窄|废弃|不再使用|"
     r"strip|remove|drop|revert|delete|eliminat)",
     re.IGNORECASE,
 )
@@ -52,14 +55,18 @@ def split_clauses(text: str) -> list[str]:
     return [part.strip() for part in CLAUSE_SPLIT.split(text) if part.strip()]
 
 
+def split_segments(clause: str) -> list[str]:
+    return [part.strip() for part in SEGMENT_SPLIT.split(clause) if part.strip()]
+
+
 def _window_after_negate(clause: str, neg_end: int) -> str:
     return clause[neg_end : neg_end + BIND_WINDOW]
 
 
-def refuse_via_negate(clause: str) -> bool:
-    """Negation bound to deleting/withholding the mechanism island (either word order)."""
-    for neg in NEGATE.finditer(clause):
-        window = _window_after_negate(clause, neg.end())
+def refuse_via_negate(segment: str) -> bool:
+    """Negation in the same comma/segment bound to withholding island deletion."""
+    for neg in NEGATE.finditer(segment):
+        window = _window_after_negate(segment, neg.end())
         if not window:
             continue
         isl = ISLAND_KEEP.search(window)
@@ -69,28 +76,36 @@ def refuse_via_negate(clause: str) -> bool:
     return False
 
 
-def keep_island(clause: str) -> bool:
-    for keep in KEEP.finditer(clause):
-        window = clause[keep.end() : keep.end() + BIND_WINDOW]
+def keep_island(segment: str) -> bool:
+    for keep in KEEP.finditer(segment):
+        window = segment[keep.end() : keep.end() + BIND_WINDOW]
         if ISLAND_KEEP.search(window):
             return True
     return False
 
 
-def clause_negates(clause: str) -> bool:
-    if keep_island(clause):
+def instead_drop_island(segment: str) -> bool:
+    inst = INSTEAD.search(segment)
+    if not inst:
+        return False
+    tail = segment[inst.end() : inst.end() + BIND_WINDOW]
+    return bool(DELETE_VERBS.search(tail) and ISLAND_KEEP.search(tail))
+
+
+def segment_negates(segment: str) -> bool:
+    if keep_island(segment):
         return True
-    if INSTEAD.search(clause):
-        after = INSTEAD.search(clause)
-        assert after
-        tail = clause[after.end() : after.end() + BIND_WINDOW]
-        if DELETE_VERBS.search(tail) and ISLAND_KEEP.search(tail):
-            return True
-    return refuse_via_negate(clause)
+    if instead_drop_island(segment):
+        return True
+    return refuse_via_negate(segment)
 
 
 def top_negates(text: str) -> bool:
-    return any(clause_negates(c) for c in split_clauses(text))
+    for clause in split_clauses(text):
+        for segment in split_segments(clause):
+            if segment_negates(segment):
+                return True
+    return False
 
 
 def removal_passes(text: str) -> bool:
@@ -101,10 +116,28 @@ def removal_passes(text: str) -> bool:
     return False
 
 
+def harden_hit_proposes(segment: str, hit: re.Match[str]) -> bool:
+    before = segment[max(0, hit.start() - 24) : hit.start()]
+    if NEGATE.search(before):
+        return False
+    if re.search(r"(?:不再|停止|去掉|减少)", before):
+        return False
+    return True
+
+
+def top_hardens(text: str) -> bool:
+    for clause in split_clauses(text):
+        for segment in split_segments(clause):
+            for hit in HARDEN.finditer(segment):
+                if harden_hit_proposes(segment, hit):
+                    return True
+    return False
+
+
 def analyze(top_fix: str) -> dict[str, bool]:
     return {
         "negates": top_negates(top_fix),
-        "harden": bool(HARDEN.search(top_fix)),
+        "harden": top_hardens(top_fix),
         "removal_ok": removal_passes(top_fix),
     }
 
