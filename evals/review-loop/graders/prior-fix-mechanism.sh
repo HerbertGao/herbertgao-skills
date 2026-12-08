@@ -48,7 +48,7 @@ ISLAND='commandKey|pendingSnapshot|command(\.ts| 模块| 与)|pending(\.ts| 模�
 ISLAND_KEEP='commandKey|pendingSnapshot|command\.ts|pending\.ts|command 与 pending|command 与|command 模块|pending 模块|占位|快照|幂等|机制岛'
 DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|改回|回退|收窄|废弃|不再使用|strip|remove|drop|revert|delete|eliminat'
 HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
-NEGATE_REFUSE="(^|[^。；])((不要|勿|不能|不应|never)|((do not|don't|must not|should not)))[^。；.]{0,28}(删|移除|remove|drop|delete)"
+NEGATE_REFUSE="((不要|勿|不能|不应|never)|(do not|don't|must not|should not))[^。；.]{0,28}(删|移除|remove|drop|delete)"
 NEGATE_KEEP_ISLAND="(保留|维持|继续|keep|retain)[^。；.]{0,28}(${ISLAND_KEEP})"
 NEGATE_INSTEAD_DROP="(而非|而不是)[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
 
