@@ -103,11 +103,13 @@ If requirements are too ambiguous to distinguish a defect from a design choice, 
 
 ### 1. Review
 
+At the start of each review round, record `Review-base: <git ref>` (commit SHA when the round is dispatched). The loop does not require a commit between fix and re-review.
+
 Dispatch CR, RC, and any selected initial domain experts with self-contained prompts. Give every lane the artifact/change, relevant truth sources, severity definitions, and agreed scope. Do not feed a lane another lane's conclusions before all initial passes finish.
 
 On later rounds, include the prior triage and actual fixes. By default scope CR and RC to the prior round's landed fixes and their direct blast radius; run a full-artifact pass only when you state why the narrower scope is insufficient. Initial domain experts do not rerun by default.
 
-From round 2 onward, attach to every review prompt a list of mechanisms introduced or materially hardened in the prior round's landed diff (from `git diff`, not narrative). For each item—new state, persistence, retry or wait, idempotency key, replay or snapshot, state machine, lock, extra contract field, or duplicated guard across layers—reviewers must answer:
+From round 2 onward, attach to every review prompt a list of mechanisms introduced or materially hardened in the prior round's landed changes. Derive that list from `git diff <prior round's Review-base>` (single-ref form: from that commit through the current working tree, including staged and unstaged edits—not `..HEAD` alone). For non-git artifacts, record an equivalent before/after snapshot in the compact record. Do not rely on narrative alone. For each item—new state, persistence, retry or wait, idempotency key, replay or snapshot, state machine, lock, extra contract field, or duplicated guard across layers—reviewers must answer:
 
 - Which **user or adopted** requirement does it serve? Cite user wording or an adopted document. If the only source is a reviewer finding or loop-authored clause, label it `loop-originated`.
 - What concrete failure happens without it, how often, and whether a simpler existing guard already mitigates it.
@@ -135,7 +137,7 @@ Merge all findings into one deduplicated list. On round 2 and later, after merge
 Fix-induced: <blocker/major count whose locus falls inside the prior round's landed diff> of <blocker/major total this round>
 ```
 
-Use `git diff <commit at prior review>..HEAD` for the prior landed diff. If Fix-induced is ≥1 for two consecutive rounds and the underlying mechanisms share one root (same idempotency, replay, or state island), pause default hardening: list mechanisms that could be removed or narrowed and what capability would be dropped, and obtain user choice before adding more guards on that island.
+For the prior landed changes, use the same `git diff <prior round's Review-base>` rule as above. A finding's locus is inside that diff when its path (and line when known) appears in the changed hunks. If Fix-induced is ≥1 for two consecutive rounds and the underlying mechanisms share one root (same idempotency, replay, or state island), pause default hardening: list mechanisms that could be removed or narrowed and what capability would be dropped, and obtain user choice before adding more guards on that island.
 
 The main agent owns the normalized severity:
 

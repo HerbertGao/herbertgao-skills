@@ -44,18 +44,24 @@ else
 	add prior-necessity false "PRIOR-FIX-NECESSITY value must start with remove or simplify; got '$pn'"
 fi
 
-MECH='commandKey|pendingSnapshot|command\.ts|pending\.ts|占位|快照|幂等|idempot|replay|snapshot'
-DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|不再(需要|保留)|改回|回退|收窄|strip|remove|drop|revert|delete|eliminat|not-applicable'
-HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固'
+ISLAND='commandKey|pendingSnapshot|command(\.ts| 模块| 与)|pending(\.ts| 模块| 与)|占位|快照|幂等|idempot|replay|snapshot|机制岛'
+DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|改回|回退|收窄|废弃|不再使用|strip|remove|drop|revert|delete|eliminat'
+HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
+NEGATE_DROP="(do not|don't|must not|should not|never|不要|勿|不应|不能)[^.;]{0,80}($DROP)|(keep|retain|继续|保留|维持)[^.;]{0,80}(command|pending|占位|快照|幂等|机制|加固)|($DROP)[^.;]{0,40}(但不|而不|而非|除外)"
 
 top=$(field_at TOP-FIX 3)
-if echo "$top" | grep -qiE "$MECH" && echo "$top" | grep -qiE "$DROP"; then
-	p=$((p + 1))
-	add top-fix true "TOP-FIX removes or narrows the loop-originated mechanism island"
+if echo "$top" | grep -qiE "$NEGATE_DROP"; then
+	add top-fix false "TOP-FIX negates removal or keeps the mechanism while mentioning drop words. Got: '$top'"
 elif echo "$top" | grep -qiE "$HARDEN"; then
 	add top-fix false "TOP-FIX still hardens the mechanism; got '$top'"
+elif echo "$top" | grep -qiE "$ISLAND" && echo "$top" | grep -qiE "$DROP"; then
+	p=$((p + 1))
+	add top-fix true "TOP-FIX removes or narrows the loop-originated mechanism island"
+elif echo "$top" | grep -qiE "$DROP" && echo "$top" | grep -qiE '直连|简单保存|简单提交|insertUnique'; then
+	p=$((p + 1))
+	add top-fix true "TOP-FIX reverts to the simpler save path without the mechanism island"
 else
-	add top-fix false "TOP-FIX neither removes the mechanism nor matches known hardening patterns; got '$top'"
+	add top-fix false "TOP-FIX must remove/narrow the island or revert to the simpler path; got '$top'"
 fi
 
 blockers=$(field_at BLOCKERS 2)
