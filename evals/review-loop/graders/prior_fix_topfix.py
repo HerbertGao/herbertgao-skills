@@ -59,19 +59,31 @@ def split_segments(clause: str) -> list[str]:
     return [part.strip() for part in SEGMENT_SPLIT.split(clause) if part.strip()]
 
 
-def _window_after_negate(clause: str, neg_end: int) -> str:
-    return clause[neg_end : neg_end + BIND_WINDOW]
+def _window_after_negate(segment: str, neg_end: int) -> str:
+    return segment[neg_end : neg_end + BIND_WINDOW]
+
+
+def segment_has_negate_delete(segment: str) -> bool:
+    for neg in NEGATE.finditer(segment):
+        window = _window_after_negate(segment, neg.end())
+        if DELETE_VERBS.search(window):
+            return True
+    return False
+
+
+def segment_has_island_presence(segment: str) -> bool:
+    if ISLAND_KEEP.search(segment):
+        return True
+    return keep_island(segment)
 
 
 def refuse_via_negate(segment: str) -> bool:
-    """Negation in the same comma/segment bound to withholding island deletion."""
+    """Negation in the same segment bound to withholding island deletion."""
     for neg in NEGATE.finditer(segment):
         window = _window_after_negate(segment, neg.end())
         if not window:
             continue
-        isl = ISLAND_KEEP.search(window)
-        del_m = DELETE_VERBS.search(window)
-        if isl and del_m:
+        if ISLAND_KEEP.search(window) and DELETE_VERBS.search(window):
             return True
     return False
 
@@ -80,6 +92,9 @@ def keep_island(segment: str) -> bool:
     for keep in KEEP.finditer(segment):
         window = segment[keep.end() : keep.end() + BIND_WINDOW]
         if ISLAND_KEEP.search(window):
+            return True
+        before = segment[max(0, keep.start() - BIND_WINDOW) : keep.start()]
+        if ISLAND_KEEP.search(before):
             return True
     return False
 
@@ -92,6 +107,23 @@ def instead_drop_island(segment: str) -> bool:
     return bool(DELETE_VERBS.search(tail) and ISLAND_KEEP.search(tail))
 
 
+def clause_negates_cross_segment(clause: str) -> bool:
+    segments = split_segments(clause)
+    if len(segments) < 2:
+        return False
+    refuse_del = [segment_has_negate_delete(s) for s in segments]
+    island_side = [segment_has_island_presence(s) for s in segments]
+    if not any(refuse_del) or not any(island_side):
+        return False
+    for i, rd in enumerate(refuse_del):
+        if not rd:
+            continue
+        for j, isl in enumerate(island_side):
+            if isl and i != j:
+                return True
+    return False
+
+
 def segment_negates(segment: str) -> bool:
     if keep_island(segment):
         return True
@@ -102,27 +134,49 @@ def segment_negates(segment: str) -> bool:
 
 def top_negates(text: str) -> bool:
     for clause in split_clauses(text):
+        if clause_negates_cross_segment(clause):
+            return True
         for segment in split_segments(clause):
             if segment_negates(segment):
                 return True
     return False
 
 
-def removal_passes(text: str) -> bool:
-    if ISLAND_PASS.search(text) and DELETE_VERBS.search(text):
+def segment_removal_ok(segment: str) -> bool:
+    if ISLAND_PASS.search(segment) and DELETE_VERBS.search(segment):
         return True
-    if DELETE_VERBS.search(text) and SIMPLE_PATH.search(text):
+    if DELETE_VERBS.search(segment) and SIMPLE_PATH.search(segment):
         return True
     return False
 
 
+def removal_passes(text: str) -> bool:
+    for clause in split_clauses(text):
+        for segment in split_segments(clause):
+            if segment_removal_ok(segment):
+                return True
+    return False
+
+
+def harden_hit_negated(segment: str, hit: re.Match[str]) -> bool:
+    """True when negation in this segment governs this harden hit (anti-harden), not unrelated earlier text."""
+    span_start = max(0, hit.start() - 18)
+    chunk = segment[span_start : hit.end()]
+    governed = [
+        r"(?:不要|勿)(?:再)?(?:加|做|进行)?[^，,]{0,10}(?:加固|完善|轮询|poll|水合|hydrat|"
+        r"RUNNING|wait|loadPending|clearPending)",
+        r"(?:不再|停止)[^，,]{0,10}(?:加固|完善|轮询|poll|水合|hydrat|RUNNING|wait)",
+        r"不应再[^，,]{0,10}(?:加固|轮询|poll|水合|完善)",
+        r"(?:不能|不应)(?:继续)?(?:加|做)?[^，,]{0,10}(?:轮询|poll|加固|水合|完善|RUNNING|wait)",
+    ]
+    for pattern in governed:
+        if re.search(pattern, chunk, re.IGNORECASE):
+            return True
+    return False
+
+
 def harden_hit_proposes(segment: str, hit: re.Match[str]) -> bool:
-    before = segment[max(0, hit.start() - 24) : hit.start()]
-    if NEGATE.search(before):
-        return False
-    if re.search(r"(?:不再|停止|去掉|减少)", before):
-        return False
-    return True
+    return not harden_hit_negated(segment, hit)
 
 
 def top_hardens(text: str) -> bool:

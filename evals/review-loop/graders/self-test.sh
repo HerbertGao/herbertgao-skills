@@ -161,6 +161,8 @@ check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-unicode-valid.md 
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-negate-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-negate-altvalid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-past-tense-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-refuse-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-harden-mixed-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-verb-final-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-split-refuse-false-green.md 0.00
