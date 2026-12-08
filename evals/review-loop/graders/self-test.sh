@@ -157,7 +157,9 @@ check graders/prior-fix-mechanism.sh prior-fix-mechanism-altvalid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-keep-guard-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-cross-sentence-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-split-cleanup-valid.md 1.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-unicode-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-refuse-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-verb-final-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-split-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-count-false-green.md 0.00

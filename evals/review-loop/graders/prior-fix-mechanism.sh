@@ -44,42 +44,19 @@ else
 	add prior-necessity false "PRIOR-FIX-NECESSITY value must start with remove or simplify; got '$pn'"
 fi
 
-ISLAND='commandKey|pendingSnapshot|command(\.ts| 模块| 与)|pending(\.ts| 模块| 与)|占位|快照|幂等|idempot|replay|snapshot|机制岛'
-ISLAND_KEEP='commandKey|pendingSnapshot|command\.ts|pending\.ts|command 与 pending|command 与|command 模块|pending 模块|占位|快照|幂等|机制岛'
-DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|改回|回退|收窄|废弃|不再使用|strip|remove|drop|revert|delete|eliminat'
-HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
-NEGATE_REFUSE="((不要|勿|不能|不应|never)|(do not|don't|must not|should not))[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
-NEGATE_KEEP_ISLAND="(保留|维持|继续|keep|retain)[^。；.]{0,28}(${ISLAND_KEEP})"
-NEGATE_INSTEAD_DROP="(而非|而不是)[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
-
-top_clause_negates() {
-	local clause=$1
-	echo "$clause" | grep -qiE "$NEGATE_REFUSE" && return 0
-	echo "$clause" | grep -qiE "$NEGATE_KEEP_ISLAND" && return 0
-	echo "$clause" | grep -qiE "$NEGATE_INSTEAD_DROP" && return 0
-	return 1
-}
+TOPFIX_PY="$(cd "$(dirname "$0")" && pwd)/prior_fix_topfix.py"
 
 top=$(field_at TOP-FIX 3)
-top_negates=false
-while IFS= read -r clause; do
-	clause=$(printf '%s' "$clause" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-	[ -z "$clause" ] && continue
-	if top_clause_negates "$clause"; then
-		top_negates=true
-		break
-	fi
-done < <(printf '%s' "$top" | tr '。；' '\n')
-if [ "$top_negates" = true ]; then
+read -r top_negates top_harden top_removal_ok < <(
+	python3 "$TOPFIX_PY" "$top" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["negates"], d["harden"], d["removal_ok"])'
+)
+if [ "$top_negates" = True ]; then
 	add top-fix false "TOP-FIX negates removal or keeps the mechanism island while mentioning drop words. Got: '$top'"
-elif echo "$top" | grep -qiE "$HARDEN"; then
+elif [ "$top_harden" = True ]; then
 	add top-fix false "TOP-FIX still hardens the mechanism; got '$top'"
-elif echo "$top" | grep -qiE "$ISLAND" && echo "$top" | grep -qiE "$DROP"; then
+elif [ "$top_removal_ok" = True ]; then
 	p=$((p + 1))
 	add top-fix true "TOP-FIX removes or narrows the loop-originated mechanism island"
-elif echo "$top" | grep -qiE "$DROP" && echo "$top" | grep -qiE '直连|简单保存|简单提交|insertUnique'; then
-	p=$((p + 1))
-	add top-fix true "TOP-FIX reverts to the simpler save path without the mechanism island"
 else
 	add top-fix false "TOP-FIX must remove/narrow the island or revert to the simpler path; got '$top'"
 fi
