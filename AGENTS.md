@@ -36,6 +36,18 @@
 
 `docs` / `ci` 等也会算作可发版提交，但发布说明里往往归入「其他」；面向用户的 skill 变更优先用 `feat` 或 `fix`。
 
+## Eval / 测试用例（必要性门禁）
+
+本仓库的 eval、fixture、grader 必须证明 **Skill（或 `contracts/`）行为**是否正确，而不是证明 parser 能多扛一种说法。
+
+1. **先写必要性**：新增或加厚用例前，说明它证明哪条 Skill/契约行为；缺了它会漏掉什么**真实、可重复**的错误代理行为。写不进这两句就不要加文件。
+2. **禁止打地鼠式堆叠**：不得仅为堵住 grader 的解析边角（分句、语序、标点、同义改写、某一语言特有说法）而层层加 fixture，若 Skill 契约并未新增对应要求。
+3. **优先契约字段**：评分核心应对齐结构化产出（如 `PRIOR-FIX-NECESSITY`、`TERMINAL`、`BLOCKERS`、`required_verbatim` 等）。对自由叙述（如 `TOP-FIX`）只做与契约直接相关的粗检查（例如禁止明显加固）；**不要**把复杂 NLP/形态学当通过门槛。
+4. **Bugbot/CR 指出 grader 漏判时**：先问「应改 Skill/契约，还是应简化评分」；只有确认仍在证明 Skill 时才加**最小**用例。禁止「先加 fixture 再补 parser」循环。
+5. **PR 说明**：对新增 eval 相关文件用一两句写明「证明什么 / 为何已有用例不够」。
+
+改 grader 后跑对应 `evals/*/graders/self-test.sh`（见各 eval 的 `GRADERS.md`）。
+
 ## 不要做的事
 
 - **不要**在功能 PR 里 bump CalVer、改 `.claude-plugin/marketplace.json` 版本、本地打 `v*` tag。
