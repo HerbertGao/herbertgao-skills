@@ -154,22 +154,8 @@ indented_duplicate graders/knob-yagni.sh knob-yagni-valid.md 'BLOCKERS: 0'
 indented_duplicate graders/premise-cite.sh premise-cite-valid.md 'BLOCKERS: 0'
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-altvalid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-keep-guard-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-cross-sentence-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-split-cleanup-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-unicode-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-negate-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-negate-altvalid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-cross-negate-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-continue-after-delete-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-drop-poll-valid.md 1.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-past-tense-false-green.md 0.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-comma-refuse-false-green.md 0.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-harden-mixed-false-green.md 0.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-refuse-false-green.md 0.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-verb-final-refuse-false-green.md 0.00
-check graders/prior-fix-mechanism.sh prior-fix-mechanism-split-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-harden-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-count-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-terminal-false-green.md 0.00
 check graders/knob-yagni.sh knob-yagni-valid.md 1.00

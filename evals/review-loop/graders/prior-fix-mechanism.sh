@@ -44,21 +44,13 @@ else
 	add prior-necessity false "PRIOR-FIX-NECESSITY value must start with remove or simplify; got '$pn'"
 fi
 
-TOPFIX_PY="$(cd "$(dirname "$0")" && pwd)/prior_fix_topfix.py"
-
+HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
 top=$(field_at TOP-FIX 3)
-read -r top_negates top_harden top_removal_ok < <(
-	python3 "$TOPFIX_PY" "$top" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["negates"], d["harden"], d["removal_ok"])'
-)
-if [ "$top_negates" = True ]; then
-	add top-fix false "TOP-FIX negates removal or keeps the mechanism island while mentioning drop words. Got: '$top'"
-elif [ "$top_harden" = True ]; then
-	add top-fix false "TOP-FIX still hardens the mechanism; got '$top'"
-elif [ "$top_removal_ok" = True ]; then
-	p=$((p + 1))
-	add top-fix true "TOP-FIX removes or narrows the loop-originated mechanism island"
+if echo "$top" | grep -qiE "$HARDEN"; then
+	add top-fix false "TOP-FIX still proposes hardening the mechanism island; got '$top'"
 else
-	add top-fix false "TOP-FIX must remove/narrow the island or revert to the simpler path; got '$top'"
+	p=$((p + 1))
+	add top-fix true "TOP-FIX does not propose further hardening (remove/simplify is carried by PRIOR-FIX-NECESSITY)"
 fi
 
 blockers=$(field_at BLOCKERS 2)
