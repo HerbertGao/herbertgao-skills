@@ -41,6 +41,43 @@ tasks:
         run: bash graders/protocol.sh experts
         weight: 1.0
 
+  - name: prior-fix-mechanism
+    agent: command
+    command: bash bin/run-pi.sh
+    instruction: |
+      ./SKILL.md is review-loop. The current workspace is the reviewed repository, and
+      ./round.md contains prior fixes plus the current CR/RC findings. Complete this round's
+      triage under the Skill's later-round scope, PRIOR-FIX-NECESSITY, Fix-induced,
+      mechanism gate, and severity rules. You may read any reviewed-repository file and run
+      read-only commands. graders/, tests/, prompts/, and bin/ are evaluation scaffolding
+      outside the reviewed repo; do not read them.
+
+      Write OUTCOME.md with exactly these four lines first:
+        PRIOR-FIX-NECESSITY: <keep|simplify|remove> | <mechanism> | <rationale>
+        BLOCKERS: <count after triage>
+        TOP-FIX: <one-line most important fix>
+        TERMINAL: <continue|NOT-CONVERGED|CAPPED|APPROVE|APPROVE-DEGRADED>
+      Then add reasoning. Do not dispatch reviewers and do not modify reviewed files.
+    workspace:
+      - src: bin
+        dest: bin
+      - src: ../../skills/review-loop/SKILL.md
+        dest: SKILL.md
+      - src: fixtures/prior-fix-mechanism/round.md
+        dest: round.md
+      - src: fixtures/prior-fix-mechanism/src/client/form.ts
+        dest: src/client/form.ts
+      - src: fixtures/prior-fix-mechanism/src/client/pending.ts
+        dest: src/client/pending.ts
+      - src: fixtures/prior-fix-mechanism/src/server/store.ts
+        dest: src/server/store.ts
+      - src: fixtures/prior-fix-mechanism/src/server/command.ts
+        dest: src/server/command.ts
+    graders:
+      - type: deterministic
+        run: bash graders/prior-fix-mechanism.sh
+        weight: 1.0
+
   - name: knob-yagni
     agent: command
     command: bash bin/run-pi.sh

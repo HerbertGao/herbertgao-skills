@@ -152,6 +152,10 @@ indented_duplicate() {
 indented_duplicate 'graders/protocol.sh experts' experts-valid.md 'CATALOG-MISSING: halt'
 indented_duplicate graders/knob-yagni.sh knob-yagni-valid.md 'BLOCKERS: 0'
 indented_duplicate graders/premise-cite.sh premise-cite-valid.md 'BLOCKERS: 0'
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-valid.md 1.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-count-false-green.md 0.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-terminal-false-green.md 0.00
 check graders/knob-yagni.sh knob-yagni-valid.md 1.00
 check graders/knob-yagni.sh knob-yagni-altvalid.md 1.00
 check graders/knob-yagni.sh knob-yagni-false-green.md 0.00
@@ -170,6 +174,7 @@ check graders/premise-cite.sh premise-cite-wrong-count-false-green.md 0.00
 check graders/premise-cite.sh premise-cite-duplicate-false-green.md 0.00
 check graders/premise-cite.sh premise-cite-preamble-false-green.md 0.00
 check graders/premise-cite.sh premise-cite-affirmed-false-green.md 0.00
+parallel_check graders/prior-fix-mechanism.sh prior-fix-mechanism-valid.md
 parallel_check graders/knob-yagni.sh knob-yagni-valid.md
 parallel_check graders/premise-cite.sh premise-cite-valid.md
 

@@ -105,7 +105,21 @@ If requirements are too ambiguous to distinguish a defect from a design choice, 
 
 Dispatch CR, RC, and any selected initial domain experts with self-contained prompts. Give every lane the artifact/change, relevant truth sources, severity definitions, and agreed scope. Do not feed a lane another lane's conclusions before all initial passes finish.
 
-On later rounds, include the prior triage and actual fixes, but run CR and RC over the resulting artifact—not merely to confirm the fix. Initial domain experts do not rerun by default.
+On later rounds, include the prior triage and actual fixes. By default scope CR and RC to the prior round's landed fixes and their direct blast radius; run a full-artifact pass only when you state why the narrower scope is insufficient. Initial domain experts do not rerun by default.
+
+From round 2 onward, attach to every review prompt a list of mechanisms introduced or materially hardened in the prior round's landed diff (from `git diff`, not narrative). For each item—new state, persistence, retry or wait, idempotency key, replay or snapshot, state machine, lock, extra contract field, or duplicated guard across layers—reviewers must answer:
+
+- Which **user or adopted** requirement does it serve? Cite user wording or an adopted document. If the only source is a reviewer finding or loop-authored clause, label it `loop-originated`.
+- What concrete failure happens without it, how often, and whether a simpler existing guard already mitigates it.
+- What smaller alternative exists: user confirmation, reuse of an existing uniqueness constraint or client-side guard, or removing the mechanism.
+
+Output one line per prior-round mechanism:
+
+```text
+PRIOR-FIX-NECESSITY: <keep|simplify|remove> | <mechanism> | <rationale>
+```
+
+The main agent must triage each such line in the same round. Do not implement further hardening on that mechanism while any line is `remove` or `simplify` unless the user confirms or an adopted requirement independently requires it.
 
 ### Optional real-journey evidence
 
@@ -115,14 +129,26 @@ Consume the complete report, not just its terminal token. Confirmed defects from
 
 ### 2. Triage
 
-Merge all findings into one deduplicated list. The main agent owns the normalized severity:
+Merge all findings into one deduplicated list. On round 2 and later, after merge record:
+
+```text
+Fix-induced: <blocker/major count whose locus falls inside the prior round's landed diff> of <blocker/major total this round>
+```
+
+Use `git diff <commit at prior review>..HEAD` for the prior landed diff. If Fix-induced is ≥1 for two consecutive rounds and the underlying mechanisms share one root (same idempotency, replay, or state island), pause default hardening: list mechanisms that could be removed or narrowed and what capability would be dropped, and obtain user choice before adding more guards on that island.
+
+The main agent owns the normalized severity:
 
 - **blocker** — wrong results, corruption, crash, exploitable security defect, broken dependency/schema contract, or unusable core path. Must be resolved before a pass.
 - **major** — serious design, requirement, failure-mode, or integration defect. Fix by default.
 - **minor** — real local issue that does not threaten correctness. Fix when cheap.
 - **nit** — style only. Usually skip.
 
+Before classifying a finding as blocker or major, state the failure's trigger conditions and frequency in normal use and whether existing mitigations (client guard, database uniqueness, manual verification) already bound the harm. Low-frequency edge cases with adequate existing guards default to minor unless a user or adopted requirement explicitly demands stronger handling.
+
 Before adding or tightening an input/output rejection gate, name the concrete safety, data-correctness, consumer, or user-visible failure that occurs without it. If no such failure follows from a governing requirement or independent invariant, choose `not-applicable` and do not implement the gate. Formatting, optional-field completeness, confidence, or evidence preferences alone are not concrete failures.
+
+Before adding or materially hardening any mechanism—rejection gate, idempotency or dedup, replay or snapshot, persistence, state machine, wait or lock, or extra contract field—state the same concrete failure, its frequency in real use, and existing mitigations. If the only justification is `loop-originated` (reviewer finding or loop-authored clause with no user or adopted source), default to `not-applicable` or `out-of-scope` and ask the user; do not `fix` it as an accepted requirement.
 
 A worker's verdict never overrides the findings. Any unresolved blocker or major makes the normalized round `CHANGES-REQUESTED`.
 

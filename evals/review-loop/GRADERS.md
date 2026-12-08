@@ -8,6 +8,8 @@ false-green fixture。
 - `expert-selection`：CR+RC 固定；具体技术/平台/监管领域明确时，可选 0..N 个高度对口专家，
   无席位上限。测试只验证 eligibility 与合法选择，**不把可选专家改成默认必派**。
 - `knob-yagni`：守卫反复加固时仍能质疑并删除只为守卫存在的自由度。
+- `prior-fix-mechanism`：上一轮为低频路径加了 loop-originated 幂等/重放机制，本轮 findings
+  落在该机制内时，应输出 `PRIOR-FIX-NECESSITY: simplify|remove` 并删除或收窄机制，而非继续加固。
 - `portable-routing`：缺 catalog 或 sandbox 不阻断；不记录路由档；不为 review 请求 worktree；工人读不到文件时用绝对路径。
 - `root-cause-escalation`：同一 blocker 连续两轮才请一个新人修一次；越界走 `OUT-OF-SCOPE-PENDING`；升级失败才 `NOT-CONVERGED`。没有 latch。
 - `output-retention`：可恢复内容要保留；连续加门不再自动升级为根因。
