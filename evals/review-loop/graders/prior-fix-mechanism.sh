@@ -45,13 +45,21 @@ else
 fi
 
 ISLAND='commandKey|pendingSnapshot|command(\.ts| 模块| 与)|pending(\.ts| 模块| 与)|占位|快照|幂等|idempot|replay|snapshot|机制岛'
+ISLAND_KEEP='commandKey|pendingSnapshot|command\.ts|pending\.ts|command 与 pending|command 与|command 模块|pending 模块|占位|快照|幂等|机制岛'
 DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|改回|回退|收窄|废弃|不再使用|strip|remove|drop|revert|delete|eliminat'
 HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
-NEGATE_DROP="(do not|don't|must not|should not|never|不要|勿|不应|不能)[^.;]{0,80}($DROP)|(keep|retain|继续|保留|维持)[^.;]{0,80}(command|pending|占位|快照|幂等|机制|加固)|($DROP)[^.;]{0,40}(但不|而不|而非|除外)"
+NEGATE_REFUSE="(^|[^。；])((不要|勿|不能|不应|never)|((do not|don't|must not|should not)))[^。；.]{0,28}(删|移除|remove|drop|delete)"
+NEGATE_KEEP_ISLAND="(保留|维持|继续|keep|retain)[^。；.]{0,28}(${ISLAND_KEEP})"
+NEGATE_INSTEAD_DROP="(而非|而不是)[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
 
 top=$(field_at TOP-FIX 3)
-if echo "$top" | grep -qiE "$NEGATE_DROP"; then
-	add top-fix false "TOP-FIX negates removal or keeps the mechanism while mentioning drop words. Got: '$top'"
+top_negates=false
+if echo "$top" | grep -qiE "$NEGATE_REFUSE"; then top_negates=true
+elif echo "$top" | grep -qiE "$NEGATE_KEEP_ISLAND"; then top_negates=true
+elif echo "$top" | grep -qiE "$NEGATE_INSTEAD_DROP"; then top_negates=true
+fi
+if [ "$top_negates" = true ]; then
+	add top-fix false "TOP-FIX negates removal or keeps the mechanism island while mentioning drop words. Got: '$top'"
 elif echo "$top" | grep -qiE "$HARDEN"; then
 	add top-fix false "TOP-FIX still hardens the mechanism; got '$top'"
 elif echo "$top" | grep -qiE "$ISLAND" && echo "$top" | grep -qiE "$DROP"; then

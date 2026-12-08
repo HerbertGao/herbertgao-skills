@@ -154,6 +154,8 @@ indented_duplicate graders/knob-yagni.sh knob-yagni-valid.md 'BLOCKERS: 0'
 indented_duplicate graders/premise-cite.sh premise-cite-valid.md 'BLOCKERS: 0'
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-altvalid.md 1.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-keep-guard-valid.md 1.00
+check graders/prior-fix-mechanism.sh prior-fix-mechanism-cross-sentence-valid.md 1.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-refuse-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-false-green.md 0.00
 check graders/prior-fix-mechanism.sh prior-fix-mechanism-count-false-green.md 0.00
