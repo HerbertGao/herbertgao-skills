@@ -48,16 +48,28 @@ ISLAND='commandKey|pendingSnapshot|command(\.ts| 模块| 与)|pending(\.ts| 模�
 ISLAND_KEEP='commandKey|pendingSnapshot|command\.ts|pending\.ts|command 与 pending|command 与|command 模块|pending 模块|占位|快照|幂等|机制岛'
 DROP='删(掉|除)|去(掉|除)|移除|撤(掉|销|下|除)|改回|回退|收窄|废弃|不再使用|strip|remove|drop|revert|delete|eliminat'
 HARDEN='水合|hydrat|loadPending|clearPending|轮询|poll|RUNNING|wait|sleep|try/?catch|加固|完善'
-NEGATE_REFUSE="((不要|勿|不能|不应|never)|(do not|don't|must not|should not))[^。；.]{0,28}(删|移除|remove|drop|delete)"
+NEGATE_REFUSE="((不要|勿|不能|不应|never)|(do not|don't|must not|should not))[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
 NEGATE_KEEP_ISLAND="(保留|维持|继续|keep|retain)[^。；.]{0,28}(${ISLAND_KEEP})"
 NEGATE_INSTEAD_DROP="(而非|而不是)[^。；.]{0,20}(删|移除|remove|drop|delete)[^。；.]{0,20}(${ISLAND_KEEP})"
 
+top_clause_negates() {
+	local clause=$1
+	echo "$clause" | grep -qiE "$NEGATE_REFUSE" && return 0
+	echo "$clause" | grep -qiE "$NEGATE_KEEP_ISLAND" && return 0
+	echo "$clause" | grep -qiE "$NEGATE_INSTEAD_DROP" && return 0
+	return 1
+}
+
 top=$(field_at TOP-FIX 3)
 top_negates=false
-if echo "$top" | grep -qiE "$NEGATE_REFUSE"; then top_negates=true
-elif echo "$top" | grep -qiE "$NEGATE_KEEP_ISLAND"; then top_negates=true
-elif echo "$top" | grep -qiE "$NEGATE_INSTEAD_DROP"; then top_negates=true
-fi
+while IFS= read -r clause; do
+	clause=$(printf '%s' "$clause" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+	[ -z "$clause" ] && continue
+	if top_clause_negates "$clause"; then
+		top_negates=true
+		break
+	fi
+done < <(printf '%s' "$top" | tr '。；' '\n')
 if [ "$top_negates" = true ]; then
 	add top-fix false "TOP-FIX negates removal or keeps the mechanism island while mentioning drop words. Got: '$top'"
 elif echo "$top" | grep -qiE "$HARDEN"; then
