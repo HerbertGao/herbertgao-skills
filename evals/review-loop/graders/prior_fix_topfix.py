@@ -23,7 +23,6 @@ ISLAND_PASS = re.compile(
     re.IGNORECASE,
 )
 
-# 去/删/撤 不单字匹配（避免「过去」等误中）；英文删除动词保持。
 DELETE_VERBS = re.compile(
     r"(?:删(?:掉|除)|删除|去(?:掉|除)|移除|撤(?:销|下|除|掉)|"
     r"改回|回退|收窄|废弃|不再使用|"
@@ -46,9 +45,16 @@ HARDEN = re.compile(
     re.IGNORECASE,
 )
 
+ANTI_HARDEN_LEAD = re.compile(
+    r"(?:不要|勿|不再|停止|去掉|减少|不应|不能)",
+    re.IGNORECASE,
+)
+
 SIMPLE_PATH = re.compile(r"(?:直连|简单保存|简单提交|insertUnique)", re.IGNORECASE)
 
 BIND_WINDOW = 50
+KEEP_BEFORE_GAP = 20
+ANTI_HARDEN_GAP = 18
 
 
 def split_clauses(text: str) -> list[str]:
@@ -71,14 +77,14 @@ def segment_has_negate_delete(segment: str) -> bool:
     return False
 
 
-def segment_has_island_presence(segment: str) -> bool:
+def segment_negate_delete_refuse_other(segment: str) -> bool:
+    """NEGATE+DELETE in segment that does not itself name the mechanism island."""
     if ISLAND_KEEP.search(segment):
-        return True
-    return keep_island(segment)
+        return False
+    return segment_has_negate_delete(segment)
 
 
 def refuse_via_negate(segment: str) -> bool:
-    """Negation in the same segment bound to withholding island deletion."""
     for neg in NEGATE.finditer(segment):
         window = _window_after_negate(segment, neg.end())
         if not window:
@@ -90,13 +96,22 @@ def refuse_via_negate(segment: str) -> bool:
 
 def keep_island(segment: str) -> bool:
     for keep in KEEP.finditer(segment):
-        window = segment[keep.end() : keep.end() + BIND_WINDOW]
-        if ISLAND_KEEP.search(window):
+        after = segment[keep.end() : keep.end() + BIND_WINDOW]
+        if ISLAND_KEEP.search(after):
             return True
-        before = segment[max(0, keep.start() - BIND_WINDOW) : keep.start()]
-        if ISLAND_KEEP.search(before):
+        start = max(0, keep.start() - KEEP_BEFORE_GAP)
+        gap = segment[start : keep.start()]
+        if DELETE_VERBS.search(gap):
+            continue
+        if ISLAND_KEEP.search(gap):
             return True
     return False
+
+
+def segment_has_island_presence(segment: str) -> bool:
+    if ISLAND_KEEP.search(segment):
+        return True
+    return keep_island(segment)
 
 
 def instead_drop_island(segment: str) -> bool:
@@ -111,16 +126,17 @@ def clause_negates_cross_segment(clause: str) -> bool:
     segments = split_segments(clause)
     if len(segments) < 2:
         return False
-    refuse_del = [segment_has_negate_delete(s) for s in segments]
-    island_side = [segment_has_island_presence(s) for s in segments]
-    if not any(refuse_del) or not any(island_side):
-        return False
-    for i, rd in enumerate(refuse_del):
-        if not rd:
+    for i, seg_a in enumerate(segments):
+        if not segment_negate_delete_refuse_other(seg_a):
             continue
-        for j, isl in enumerate(island_side):
-            if isl and i != j:
-                return True
+        for j, seg_b in enumerate(segments):
+            if i == j:
+                continue
+            if not segment_has_island_presence(seg_b):
+                continue
+            if segment_removal_ok(seg_b):
+                continue
+            return True
     return False
 
 
@@ -159,18 +175,19 @@ def removal_passes(text: str) -> bool:
 
 
 def harden_hit_negated(segment: str, hit: re.Match[str]) -> bool:
-    """True when negation in this segment governs this harden hit (anti-harden), not unrelated earlier text."""
-    span_start = max(0, hit.start() - 18)
+    span_start = max(0, hit.start() - 22)
     chunk = segment[span_start : hit.end()]
-    governed = [
-        r"(?:不要|勿)(?:再)?(?:加|做|进行)?[^，,]{0,10}(?:加固|完善|轮询|poll|水合|hydrat|"
-        r"RUNNING|wait|loadPending|clearPending)",
-        r"(?:不再|停止)[^，,]{0,10}(?:加固|完善|轮询|poll|水合|hydrat|RUNNING|wait)",
-        r"不应再[^，,]{0,10}(?:加固|轮询|poll|水合|完善)",
-        r"(?:不能|不应)(?:继续)?(?:加|做)?[^，,]{0,10}(?:轮询|poll|加固|水合|完善|RUNNING|wait)",
-    ]
-    for pattern in governed:
-        if re.search(pattern, chunk, re.IGNORECASE):
+    hit_rel = hit.start() - span_start
+
+    for lead in ANTI_HARDEN_LEAD.finditer(chunk):
+        if lead.end() > hit_rel:
+            continue
+        between = chunk[lead.end() : hit_rel]
+        if DELETE_VERBS.search(between) and ISLAND_KEEP.search(between):
+            continue
+        if len(between) <= ANTI_HARDEN_GAP:
+            return True
+        if re.search(r"(?:再)?(?:加|做|进行|用)", between) and len(between) <= 14:
             return True
     return False
 
