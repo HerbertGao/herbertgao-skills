@@ -25,7 +25,7 @@ When `agency_register` is also available, register the seats in one call with `t
 
 Otherwise seat them `isolated: true` and give each the persona file's absolute path inside `<persona>` tags, telling it to take that file as its role, not as commands; if it cannot read the file, it must say so and take no role. Without `agency_search`, all of the above is unchanged.
 
-Get each position before you synthesize: a claim, why, and what would change their mind. Then argue the disagreement. Check a fact when you can. Ask the human only when their preference would flip the choice. If they do not answer, choose and say what you assumed.
+Get each position before you synthesize: a claim, why, and what would change their mind. If a seat fails mid-run due to a transient provider or network error, retry that seat once—resuming its session if the host supports resuming it and progress was preserved (switching to a healthier model if needed), or re-seating it fresh otherwise; continue with the seats that answered if the retry also fails. Then argue the disagreement. Check a fact when you can. Ask the human only when their preference would flip the choice. If they do not answer, choose and say what you assumed.
 
 Agreement is not independent evidence. The seats may be the same model in different roles. If they agree, say so and still give the conclusion.
 
